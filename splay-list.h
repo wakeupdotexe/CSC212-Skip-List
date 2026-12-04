@@ -3,21 +3,21 @@
 using namespace std;
 
 struct Node{
-    int data;
+    string name;
     Node* left; 
     Node* right;
-    Node(int d): data(d), left(nullptr), right(nullptr) {};
+    Node(string n): name(n), left(nullptr), right(nullptr) {};
 };
 
 Node* zig(Node* i);
 
 Node* zag(Node* i);
 
-Node* splay(Node* r, Node* i);
+Node* splay(Node* r, string n);
 
-Node* bsearch(Node* r, int d);
+Node* bsearch(Node* r, string n);
 
-Node* insert(Node* r, int d);
+Node* insert(Node* r, string n);
 
 void preOrder(Node* r);
 
