@@ -5,43 +5,35 @@ using namespace std;
 
 
 Node* zig(Node* i){
-    cout << "ZIGGING " << i->data << endl;
     Node* j = i->left;
-    if(j == nullptr){
-        return i;
-    }
     i->left = j->right;
     j->right = i;
     return j;
 };
 
 Node* zag(Node* i){
-    cout << "ZAGGING " << i->data << endl;
     Node* j = i->right;
-    if(j == nullptr){
-        return i;
-    }
     i->right = j->left;
     j->left = i;
     return j;
 };
 
-Node* splay(Node* r, int d){
+Node* splay(Node* r, Node* i){
     //need to rewrite
 
-    if(r == nullptr or r->data == d){
+    if(r == nullptr){
         return r;
     }
 
-    if(r->data > d){
+    if(r->name.compare(i->name) > 0){
         if(r->left == nullptr){
             return r;
         }
-        if(r->left->data > d){
-            r->left->left = splay(r->left->left, d);
+        if(r->left->name.compare(i->name) > 0){
+            r->left->left = splay(r->left->left, i);
             r = zig(r);
-        } else if(r->left->data < d){
-            r->left->right = splay(r->left->right, d);
+        } else if(r->left->name.compare(i->name) < 0){
+            r->left->right = splay(r->left->right, i);
             if(r->left->right != nullptr){
                 r->left = zag(r->left);
             }
@@ -49,71 +41,64 @@ Node* splay(Node* r, int d){
         if(r->left == nullptr){
             return r;
         }
-        cout << "line 48" << endl;
         return zig(r);
-    }
-
-    if(r->right == nullptr){
-        cout << "line 53" << endl;
-        return r;
-    }
-    if(r->right->data > d){
-        r->right->left = splay(r->right->left, d);
-        if(r->right->left != nullptr){
-            r->right = zig(r->right);
+    } 
+         if(r->right == nullptr){
+            return r;
         }
-    } else if(r->right->data < d){
-        r->right->right = splay(r->right->right, d);
-        r = zag(r);
-    }
-    if(r->right == nullptr){
-        cout << "line 66" << endl;
-        return r;
-    }
-    cout << "line 69" << endl;
-    return zig(r);
-
+        if(r->right->name.compare(i->name) > 0){
+            r->right->left = splay(r->right->left, i);
+            if(r->right->left != nullptr){
+                r->right = zig(r->right);
+            }
+        } else if(r->right->name.compare(i->name) < 0){
+            r->right->right = splay(r->right->right, i);
+            r = zag(r);
+        }
+        if(r->right == nullptr){
+            return r;
+        }
+        return zag(r);
 };
 
-Node* bsearch(Node* r, int d){
+Node* bsearch(Node* r, string n){
     
-    if(r->data == d){
+    if(r->name.compare(n) == 0){
         return r;
     }
 
-    if(r->data > d){
+    if(r->name.compare(n) > 0){
         if(r->left != nullptr){
-            return bsearch(r->left, d);
+            return bsearch(r->left, n);
         }
-        r->left = new Node(d);
+        r->left = new Node(n);
         return r->left;
     }
 
     if(r->right != nullptr){
-        return bsearch(r->right, d);
+        return bsearch(r->right, n);
     }
-    r->right = new Node(d);
+    r->right = new Node(n);
     return r->right;
 
 }
 
-Node* insert(Node* r, int d){
+Node* insert(Node* r, string n){
     if(r == nullptr){
-        r = new Node(d);
+        r = new Node(n);
         return r;
     }
 
-    cout << "BINARY SEARCHING" << endl;
-    bsearch(r, d);
-    cout << "SPLAYING" << endl;
-    return splay(r, d);
+    Node* i = bsearch(r, n);
+    r = splay(r, i);
+    return r;
 }
 
 void preOrder(Node* r){
     if(r == nullptr){
         return;
     }
-    cout << r->data << endl;
+    cout << r->name << endl;
     preOrder(r->left);
     preOrder(r->right);
 }
@@ -123,7 +108,7 @@ void inOrder(Node* r){
         return;
     }
     inOrder(r->left);
-    cout << r->data << endl;
+    cout << r->name << endl;
     inOrder(r->right);
 }
 
@@ -133,7 +118,7 @@ void postOrder(Node* r){
     }
     postOrder(r->left);
     postOrder(r->right);
-    cout << r->data << endl;
+    cout << r->name << endl;
 }
 
 void destructAll(Node* r){
@@ -149,18 +134,32 @@ void destructAll(Node* r){
 }
 
 int main(){
-    int nums[] = {78, 36, 127, -16, 67, 109, -22, -6, 59, 126, -44, -5, 52, 3};
+    string names[] = {
+        "Tulsa '67",
+        "Grease Got A Hold",
+        "Runs In The Family",
+        "Great Expectations",
+        "Friday At The Drive-In",
+        "I Could Talk To You All Night",
+        "Runs In The Family [Reprise]",
+        "Far Away From Tulsa",
+        "Run Run Brother",
+        "Justice For Tulsa",
+        "Death's At My Door",
+        "Throwing In The Towel",
+        "Soda's Letter",
+        "Hoods Turned Heroes",
+        "Hopeless War",
+        "Trouble",
+        "Little Brother",
+        "Stay Gold",
+        "Finale"
+    };
     Node* root = nullptr;
-    for(int i = 0; i < 14; i++){
-        cout << "INSERTING VALUE " << nums[i] << endl;
-        root = insert(root, nums[i]);
+    for(int i = 0; i < 19; i++){
+        root = insert(root, names[i]);
     }
-    cout << "PREORDER:" << endl;
-    preOrder(root);
-    cout << "INORDER:" << endl;
     inOrder(root);
-    cout << "POSTORDER:" << endl;
-    postOrder(root);
     destructAll(root);
     return 0;
 }
