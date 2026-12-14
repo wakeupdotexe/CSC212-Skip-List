@@ -230,6 +230,7 @@ void destructAll(Node* r){
     }
 }
 
+/** 
 int main(){
     string names[] = {
         "Freefall",
@@ -255,3 +256,4 @@ int main(){
     destructAll(root);
     return 0;
 }
+*/
