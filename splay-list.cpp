@@ -1,13 +1,19 @@
 #include "splay-list.h"
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <string>
+#include <vector>
+#include <tuple>
 using namespace std;
+//using namespace std::filesystem;
 
 
 Node* zig(Node* i){
     Node* j = i->left;
     i->left = j->right;
     j->right = i;
+    cout << "zigging " << i->name << " and " << j->name << endl;
     return j;
 };
 
@@ -15,82 +21,159 @@ Node* zag(Node* i){
     Node* j = i->right;
     i->right = j->left;
     j->left = i;
+    cout << "zagging " << i->name << " and " << j->name << endl;
     return j;
 };
 
-Node* splay(Node* r, Node* i){
-    //need to rewrite
+Node* zigzig(Node* i){
+    i = zig(i);
+    i = zig(i);
+    return i;
+}
 
-    if(r == nullptr){
+Node* zagzag(Node* i){
+    i = zag(i);
+    i = zag(i);
+    return i;
+}
+
+Node* zigzag(Node* i){
+    i->left = zag(i->left);
+    i = zig(i);
+    return i;
+}
+
+Node* zagzig(Node* i){
+    i->right = zig(i->right);
+    i = zag(i);
+    return i;
+}
+
+Node* checkChildren(Node* r, Node* i){
+    int comp = r->name.compare(i->name);
+    if(comp == 0){
         return r;
     }
-
-    if(r->name.compare(i->name) > 0){
-        if(r->left == nullptr){
-            return r;
-        }
-        if(r->left->name.compare(i->name) > 0){
-            r->left->left = splay(r->left->left, i);
+    if(comp > 0){
+        int childComp = r->left->name.compare(i->name);
+        if(childComp == 0){
             r = zig(r);
-        } else if(r->left->name.compare(i->name) < 0){
-            r->left->right = splay(r->left->right, i);
-            if(r->left->right != nullptr){
-                r->left = zag(r->left);
-            }
+        } else if(childComp > 0){
+            r = zigzig(r);
+        } else {
+            r = zigzag(r);
         }
-        if(r->left == nullptr){
-            return r;
-        }
-        return zig(r);
-    } 
-         if(r->right == nullptr){
-            return r;
-        }
-        if(r->right->name.compare(i->name) > 0){
-            r->right->left = splay(r->right->left, i);
-            if(r->right->left != nullptr){
-                r->right = zig(r->right);
-            }
-        } else if(r->right->name.compare(i->name) < 0){
-            r->right->right = splay(r->right->right, i);
+    } else {
+        int childComp = r->right->name.compare(i->name);
+        if(childComp == 0){
             r = zag(r);
+        } else if(childComp > 0){
+            r = zagzig(r);
+        } else {
+            r = zagzag(r);
         }
-        if(r->right == nullptr){
+    }
+    return r;
+}
+
+
+Node* splay(Node* r, Node* i, vector<char> dirs){
+
+        if(r == nullptr or r == i or i == nullptr){
             return r;
         }
-        return zag(r);
-};
 
-Node* bsearch(Node* r, string n){
+        int s = dirs.size();
+        cout << s << endl;
+            if(s == 1){
+                if(dirs[0] == 'l'){
+                    r = zig(r);
+                } else {
+                    r = zag(r);
+                }
+            } else if(s == 2){
+                if(dirs[0] == 'l'){
+                    if(dirs[1] == 'l'){
+                        r = zigzig(r);
+                    } else {
+                        r = zigzag(r);
+                    }
+                } else {
+                    if(dirs[1] == 'l'){
+                        r = zagzig(r);
+                    } else {
+                        r = zagzag(r);
+                    }
+                }
+            } else {
+                vector<char> newDirs = {};
+                for(int x = 1; x < dirs.size(); x++){
+                    newDirs.push_back(dirs[x]);
+                }
+                if(dirs[0] == 'l'){
+                    r->left = splay(r->left, i, newDirs);
+                } else {
+                    r->right = splay(r->right, i, newDirs);
+                }
+            }
+        return r;
+
+    };
+
+tuple<Node*, vector<char>> bsearch(Node* r, string n, vector<char> dirs){
+
+    tuple<Node*, vector<char>> group(
+        r,
+        dirs
+    );
     
     if(r->name.compare(n) == 0){
-        return r;
+        return group;
     }
 
     if(r->name.compare(n) > 0){
         if(r->left != nullptr){
-            return bsearch(r->left, n);
+            dirs.push_back('l');
+            get<1>(group) = dirs;
+            return bsearch(r->left, n, dirs);
         }
+        dirs.push_back('l');
+        get<1>(group) = dirs;
         r->left = new Node(n);
-        return r->left;
+        get<0>(group) = r->left;
+        return group;
     }
 
     if(r->right != nullptr){
-        return bsearch(r->right, n);
+        dirs.push_back('r');
+        get<1>(group) = dirs;
+        return bsearch(r->right, n, dirs);
     }
+    dirs.push_back('r');
+    get<1>(group) = dirs;
     r->right = new Node(n);
-    return r->right;
+    get<0>(group) = r->right;
+    return group;
 
 }
 
 Node* insert(Node* r, string n){
+    cout << "INSERTING " << n << endl;
+    vector<char> dirs = {};
+
     if(r == nullptr){
         r = new Node(n);
         return r;
     }
 
-    Node* i = bsearch(r, n);
-    r = splay(r, i);
+    Node* i = nullptr;
+
+    cout << "SEARCHING" << endl;
+    tie(i, dirs) = bsearch(r, n, dirs);
+    cout << "SPLAYING" << endl;
+    r = splay(r, i, dirs);
+    r = checkChildren(r, i);
+
     return r;
 }
 
@@ -121,6 +204,20 @@ void postOrder(Node* r){
     cout << r->name << endl;
 }
 
+void printTree(Node* r){
+    if(r == nullptr){
+        return;
+    }
+    if(r->left != nullptr){
+        cout << r->left->name << " is left child of " << r->name << endl;
+    }
+    if(r->right != nullptr){
+        cout << r->right->name << " is right child of " << r->name << endl;
+    }
+    printTree(r->left);
+    printTree(r->right);
+}
+
 void destructAll(Node* r){
     Node* tempL = r->left;
     Node* tempR = r->right;
@@ -135,31 +232,26 @@ void destructAll(Node* r){
 
 int main(){
     string names[] = {
-        "Tulsa '67",
-        "Grease Got A Hold",
-        "Runs In The Family",
-        "Great Expectations",
-        "Friday At The Drive-In",
-        "I Could Talk To You All Night",
-        "Runs In The Family [Reprise]",
-        "Far Away From Tulsa",
-        "Run Run Brother",
-        "Justice For Tulsa",
-        "Death's At My Door",
-        "Throwing In The Towel",
-        "Soda's Letter",
-        "Hoods Turned Heroes",
-        "Hopeless War",
-        "Trouble",
-        "Little Brother",
-        "Stay Gold",
-        "Finale"
+        "Freefall",
+        "Love It Here",
+        "Don't Fight",
+        "Evil Eye",
+        "Vacant",
+        "Something More",
+        "Anita Ride",
+        "Spiritseeker",
+        "Blood",
+        "Patience",
+        "Suspended",
+        "Reflection"
     };
     Node* root = nullptr;
-    for(int i = 0; i < 19; i++){
+    for(int i = 0; i < 12; i++){
         root = insert(root, names[i]);
+        cout << "ROOT IS " << root->name << endl;
     }
-    inOrder(root);
+    //inOrder(root);
+    printTree(root);
     destructAll(root);
     return 0;
 }
