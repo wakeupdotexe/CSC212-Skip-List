@@ -1,4 +1,3 @@
-//splay list h
 #include <iostream>
 #include <tuple>
 using namespace std;
@@ -24,11 +23,11 @@ Node* zagzag(Node* i);
 
 Node* splay(Node* r, Node* n, vector<char> dirs);
 
+Node* splayHelper(Node* r, Node* n, vector<char> dirs);
+
 tuple<Node*, vector<char>> bsearch(Node* r, string n, vector<char> dirs);
 
 Node* insert(Node* r, string n);
-
-Node* checkChildren(Node* r, Node* i);
 
 void preOrder(Node* r);
 
