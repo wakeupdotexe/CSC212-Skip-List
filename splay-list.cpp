@@ -6,14 +6,13 @@
 #include <vector>
 #include <tuple>
 using namespace std;
-//using namespace std::filesystem;
 
 
 Node* zig(Node* i){
     Node* j = i->left;
     i->left = j->right;
     j->right = i;
-    cout << "zigging " << i->name << " and " << j->name << endl;
+    //cout << "zigging " << i->name << " and " << j->name << endl;
     return j;
 };
 
@@ -21,7 +20,7 @@ Node* zag(Node* i){
     Node* j = i->right;
     i->right = j->left;
     j->left = i;
-    cout << "zagging " << i->name << " and " << j->name << endl;
+    //cout << "zagging " << i->name << " and " << j->name << endl;
     return j;
 };
 
@@ -49,33 +48,6 @@ Node* zagzig(Node* i){
     return i;
 }
 
-Node* checkChildren(Node* r, Node* i){
-    int comp = r->name.compare(i->name);
-    if(comp == 0){
-        return r;
-    }
-    if(comp > 0){
-        int childComp = r->left->name.compare(i->name);
-        if(childComp == 0){
-            r = zig(r);
-        } else if(childComp > 0){
-            r = zigzig(r);
-        } else {
-            r = zigzag(r);
-        }
-    } else {
-        int childComp = r->right->name.compare(i->name);
-        if(childComp == 0){
-            r = zag(r);
-        } else if(childComp > 0){
-            r = zagzig(r);
-        } else {
-            r = zagzag(r);
-        }
-    }
-    return r;
-}
-
 
 Node* splay(Node* r, Node* i, vector<char> dirs){
 
@@ -84,7 +56,6 @@ Node* splay(Node* r, Node* i, vector<char> dirs){
         }
 
         int s = dirs.size();
-        cout << s << endl;
             if(s == 1){
                 if(dirs[0] == 'l'){
                     r = zig(r);
@@ -117,8 +88,18 @@ Node* splay(Node* r, Node* i, vector<char> dirs){
                 }
             }
         return r;
-
     };
+
+Node* splayHelper(Node* r, Node* i, vector<char> dirs){
+    for(int x = dirs.size(); x > 0; x -= 2){
+        r = splay(r, i, dirs);
+        dirs.pop_back();
+        if(!dirs.empty()){
+            dirs.pop_back();
+        }
+    }
+    return r;
+}
 
 tuple<Node*, vector<char>> bsearch(Node* r, string n, vector<char> dirs){
 
@@ -158,7 +139,6 @@ tuple<Node*, vector<char>> bsearch(Node* r, string n, vector<char> dirs){
 }
 
 Node* insert(Node* r, string n){
-    cout << "INSERTING " << n << endl;
     vector<char> dirs = {};
 
     if(r == nullptr){
@@ -168,11 +148,8 @@ Node* insert(Node* r, string n){
 
     Node* i = nullptr;
 
-    cout << "SEARCHING" << endl;
     tie(i, dirs) = bsearch(r, n, dirs);
-    cout << "SPLAYING" << endl;
-    r = splay(r, i, dirs);
-    r = checkChildren(r, i);
+    r = splayHelper(r, i, dirs);
 
     return r;
 }
@@ -232,25 +209,24 @@ void destructAll(Node* r){
 
 int main(){
     string names[] = {
-        "Freefall",
-        "Love It Here",
-        "Don't Fight",
-        "Evil Eye",
-        "Vacant",
-        "Something More",
-        "Anita Ride",
-        "Spiritseeker",
-        "Blood",
-        "Patience",
-        "Suspended",
-        "Reflection"
+        "American Idiot",
+	    "Jesus Of Suburbia",
+		"Holiday",
+		"Boulevard Of Broken Dreams",
+		"Are We The Waiting",
+		"St. Jimmy",
+		"Give Me Novacaine",
+		"She's A Rebel",
+		"Extraordinary Girl",
+		"Letterbomb",
+		"Wake Me Up When September Ends",
+		"Homecoming",
+		"Whatsername"
     };
     Node* root = nullptr;
-    for(int i = 0; i < 12; i++){
+    for(int i = 0; i < 13; i++){
         root = insert(root, names[i]);
-        cout << "ROOT IS " << root->name << endl;
-    }
-    //inOrder(root);
+    };
     printTree(root);
     destructAll(root);
     return 0;
