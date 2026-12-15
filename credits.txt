@@ -1,0 +1,3 @@
+https://www.sfml-dev.org/tutorials/3.1/audio/sounds/#loading-and-playing-a-sound
+https://stackoverflow.com/questions/612097/how-can-i-get-the-list-of-files-in-a-directory-using-c-or-c
+https://askubuntu.com/questions/1038490/how-do-you-set-a-default-audio-output-device-in-ubuntu

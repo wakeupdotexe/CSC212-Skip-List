@@ -1,0 +1,13 @@
+SFML install:
+sudo apt-get install libsfml-dev
+
+audio device setup for Ubuntu:
+sudo apt install pulseaudio-utils
+pactl list short sinks
+pactl set-default-sink <device name>
+
+command to compile code:
+g++ -std=c++17 -Wall -Wextra -g main.cpp -o player -lsfml-audio -lsfml-system
+
+command to run:
+./player

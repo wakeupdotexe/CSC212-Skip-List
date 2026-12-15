@@ -1,12 +1,14 @@
 #include <iostream>
 #include <tuple>
+#include <SFML/Audio.hpp>
 using namespace std;
 
 struct Node{
     string name;
+    sf::Music song;
     Node* left; 
     Node* right;
-    Node(string n): name(n), left(nullptr), right(nullptr) {};
+    Node(string n, string s): name(n), song(s), left(nullptr), right(nullptr) {};
 };
 
 Node* zig(Node* i);

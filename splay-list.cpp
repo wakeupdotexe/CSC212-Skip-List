@@ -1,6 +1,7 @@
 #include "splay-list.h"
 #include <filesystem>
 #include <fstream>
+#include <thread>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -78,7 +79,7 @@ Node* splay(Node* r, Node* i, vector<char> dirs){
                 }
             } else {
                 vector<char> newDirs = {};
-                for(int x = 1; x < dirs.size(); x++){
+                for(size_t x = 1; x < dirs.size(); x++){
                     newDirs.push_back(dirs[x]);
                 }
                 if(dirs[0] == 'l'){
@@ -101,7 +102,7 @@ Node* splayHelper(Node* r, Node* i, vector<char> dirs){
     return r;
 }
 
-tuple<Node*, vector<char>> bsearch(Node* r, string n, vector<char> dirs){
+tuple<Node*, vector<char>> bsearch(Node* r, string n, string s, vector<char> dirs){
 
     tuple<Node*, vector<char>> group(
         r,
@@ -116,11 +117,11 @@ tuple<Node*, vector<char>> bsearch(Node* r, string n, vector<char> dirs){
         if(r->left != nullptr){
             dirs.push_back('l');
             get<1>(group) = dirs;
-            return bsearch(r->left, n, dirs);
+            return bsearch(r->left, n, s, dirs);
         }
         dirs.push_back('l');
         get<1>(group) = dirs;
-        r->left = new Node(n);
+        r->left = new Node(n,s);
         get<0>(group) = r->left;
         return group;
     }
@@ -128,27 +129,27 @@ tuple<Node*, vector<char>> bsearch(Node* r, string n, vector<char> dirs){
     if(r->right != nullptr){
         dirs.push_back('r');
         get<1>(group) = dirs;
-        return bsearch(r->right, n, dirs);
+        return bsearch(r->right, n, s, dirs);
     }
     dirs.push_back('r');
     get<1>(group) = dirs;
-    r->right = new Node(n);
+    r->right = new Node(n,s);
     get<0>(group) = r->right;
     return group;
 
 }
 
-Node* insert(Node* r, string n){
+Node* insert(Node* r, string n, string s){
     vector<char> dirs = {};
 
     if(r == nullptr){
-        r = new Node(n);
+        r = new Node(n,s);
         return r;
     }
 
     Node* i = nullptr;
 
-    tie(i, dirs) = bsearch(r, n, dirs);
+    tie(i, dirs) = bsearch(r, n, s, dirs);
     r = splayHelper(r, i, dirs);
 
     return r;
@@ -207,27 +208,19 @@ void destructAll(Node* r){
     }
 }
 
-int main(){
-    string names[] = {
-        "American Idiot",
-	    "Jesus Of Suburbia",
-		"Holiday",
-		"Boulevard Of Broken Dreams",
-		"Are We The Waiting",
-		"St. Jimmy",
-		"Give Me Novacaine",
-		"She's A Rebel",
-		"Extraordinary Girl",
-		"Letterbomb",
-		"Wake Me Up When September Ends",
-		"Homecoming",
-		"Whatsername"
-    };
-    Node* root = nullptr;
-    for(int i = 0; i < 13; i++){
-        root = insert(root, names[i]);
-    };
-    printTree(root);
-    destructAll(root);
-    return 0;
+
+void playAllHelper(Node* r) {
+    //message
+    std::cout << "Now Playing: " << r->name << endl;
+    //play song
+    r->song.play();
+    //wait for the song to end
+    sf::sleep(r->song.getDuration());
+    //recursively play the rest of the list
+    if (r->left != nullptr) playAllHelper(r->left);
+    if (r->right != nullptr) playAllHelper(r->right);
+}
+
+void playAll(Node* r) {
+    playAllHelper(r);
 }
