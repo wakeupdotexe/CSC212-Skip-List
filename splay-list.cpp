@@ -5,8 +5,13 @@
 #include <string>
 #include <vector>
 #include <tuple>
+#include <cstring>
+#include <SFML/Audio.hpp>
+#include <taglib/tag.h>
+#include <taglib/fileref.h>
 using namespace std;
-namespace fs = filesystem;
+namespace fs = std::filesystem;
+namespace tag = TagLib;
 
 
 Node* zig(Node* i){
@@ -203,6 +208,22 @@ Node* search(Node* r, string n){
     return r;
 }
 
+Node* insertFiles(fs::path path, Node* root){
+    for(const fs::directory_entry& dir_entry : fs::recursive_directory_iterator(path)){
+        if(!dir_entry.is_directory()){
+            fs::path current = dir_entry;
+            if(current.extension() == ".mp3"){
+                string file_str = dir_entry.path();
+                TagLib::FileRef file_taglib(file_str.c_str());
+                string title = file_taglib.tag()->title().toCString();
+                //cout << title << endl;
+                root = insert(root, title, file_str);
+            }
+        }
+    }
+    return root;
+}
+
 void preOrder(Node* r){
     if(r == nullptr){
         return;
@@ -265,37 +286,4 @@ void printFiles(fs::path path){
             }
         }
     }
-}
-
-int main(){
-    string names[] = {
-        "American Idiot",
-	    "Jesus Of Suburbia",
-		"Holiday",
-		"Boulevard Of Broken Dreams",
-		"Are We The Waiting",
-		"St. Jimmy",
-		"Give Me Novacaine",
-		"She's A Rebel",
-		"Extraordinary Girl",
-		"Letterbomb",
-		"Wake Me Up When September Ends",
-		"Homecoming",
-		"Whatsername"
-    };
-    Node* root = nullptr;
-    for(int i = 0; i < 13; i++){
-        root = insert(root, names[i]);
-    };
-    printTree(root);
-    destructAll(root);
-    fs::path musicLibrary;
-
-    /*ASSIGN YOUR MUSIC DIRECTORY HERE*/
-    //musicLibrary = "Courtney's Music";
-    if(!musicLibrary.empty()){
-        printFiles(musicLibrary);
-    }
-    cout << endl;
-    return 0;
 }
