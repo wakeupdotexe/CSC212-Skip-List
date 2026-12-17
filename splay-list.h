@@ -6,9 +6,10 @@ using namespace std;
 
 struct Node{
     string name;
+    string file;
     Node* left; 
     Node* right;
-    Node(string n): name(n), left(nullptr), right(nullptr) {};
+    Node(string n, string f): name(n), file(f), left(nullptr), right(nullptr) {};
 };
 
 Node* zig(Node* i);
