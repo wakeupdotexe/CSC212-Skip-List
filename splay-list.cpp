@@ -182,9 +182,9 @@ Node* insert(Node* r, string n){
         return r;
     }
 
-    Node* i = nullptr;
+    Node* i = new Node(n);
 
-    tie(i, dirs) = bsearch(r, n, dirs);
+    tie(i, dirs) = bsearch(r, i, dirs);
     r = splayHelper(r, i, dirs);
 
     return r;
