@@ -34,7 +34,7 @@ tuple<Node*, vector<char>> bsearch(Node* r, string n, vector<char> dirs);
 
 Node* search(Node* r, string n);
 
-Node* insert(Node* r, string n);
+Node* insert(Node* r, string n, string f);
 
 void preOrder(Node* r);
 
