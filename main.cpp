@@ -12,14 +12,6 @@ int main(){
 
     int i = 0;
     Node* root = nullptr;
-    // until I implement taglib, names are hard-coded:
-    /**string names[] = {
-        "AZAB",
-	    "He's Only Sleeping,",
-		"skeleton dance",
-		"Flower Graveyard",
-		"Zaelstrorq"
-    };*/
 
     // find all mp3 files in library and put them in a list
     for (const auto & entry : fs::directory_iterator(path)) {
