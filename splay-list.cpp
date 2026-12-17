@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 #include <tuple>
+#include <SFML/Audio.hpp>
 using namespace std;
 
 
@@ -209,18 +210,21 @@ void destructAll(Node* r){
 }
 
 
-void playAllHelper(Node* r) {
+void playAllHelper(Node* r, sf::Music* playhead) {
     //message
     std::cout << "Now Playing: " << r->name << endl;
     //play song
-    r->song.play();
+    if (playhead->openFromFile(r->file)) playhead->play();
     //wait for the song to end
-    sf::sleep(r->song.getDuration());
+    sf::sleep(playhead->getDuration());
     //recursively play the rest of the list
-    if (r->left != nullptr) playAllHelper(r->left);
-    if (r->right != nullptr) playAllHelper(r->right);
+    if (r->left != nullptr) playAllHelper(r->left, playhead);
+    if (r->right != nullptr) playAllHelper(r->right, playhead);
 }
 
 void playAll(Node* r) {
-    playAllHelper(r);
+    //local music player instance
+    sf::Music playhead;
+    //helper call
+    playAllHelper(r, &playhead);
 }

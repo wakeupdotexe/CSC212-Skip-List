@@ -6,8 +6,11 @@ sudo apt install pulseaudio-utils
 pactl list short sinks
 pactl set-default-sink <device name>
 
+taglib install:
+sudo apt-get install libtag-dev
+
 command to compile code:
-g++ -std=c++17 -Wall -Wextra -g main.cpp -o player -lsfml-audio -lsfml-system
+g++ -std=c++17 -Wall -Wextra -g main.cpp -o player -lsfml-audio -lsfml-system -ltag
 
 command to run:
 ./player
