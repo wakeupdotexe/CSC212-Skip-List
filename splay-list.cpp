@@ -6,6 +6,7 @@
 #include <vector>
 #include <tuple>
 using namespace std;
+namespace fs = filesystem;
 
 
 Node* zig(Node* i){
@@ -78,7 +79,7 @@ Node* splay(Node* r, Node* i, vector<char> dirs){
                 }
             } else {
                 vector<char> newDirs = {};
-                for(int x = 1; x < dirs.size(); x++){
+                for(size_t x = 1; x < dirs.size(); x++){
                     newDirs.push_back(dirs[x]);
                 }
                 if(dirs[0] == 'l'){
@@ -101,6 +102,43 @@ Node* splayHelper(Node* r, Node* i, vector<char> dirs){
     return r;
 }
 
+tuple<Node*, vector<char>> bsearch(Node* r, Node* i, vector<char> dirs){
+
+    tuple<Node*, vector<char>> group(
+        r,
+        dirs
+    );
+    
+    if(r->name.compare(i->name) == 0){
+        return group;
+    }
+
+    if(r->name.compare(i->name) > 0){
+        if(r->left != nullptr){
+            dirs.push_back('l');
+            get<1>(group) = dirs;
+            return bsearch(r->left, i, dirs);
+        }
+        dirs.push_back('l');
+        get<1>(group) = dirs;
+        r->left = i;
+        get<0>(group) = r->left;
+        return group;
+    }
+
+    if(r->right != nullptr){
+        dirs.push_back('r');
+        get<1>(group) = dirs;
+        return bsearch(r->right, i, dirs);
+    }
+    dirs.push_back('r');
+    get<1>(group) = dirs;
+    r->right = i;
+    get<0>(group) = r->right;
+    return group;
+
+}
+
 tuple<Node*, vector<char>> bsearch(Node* r, string n, vector<char> dirs){
 
     tuple<Node*, vector<char>> group(
@@ -118,10 +156,9 @@ tuple<Node*, vector<char>> bsearch(Node* r, string n, vector<char> dirs){
             get<1>(group) = dirs;
             return bsearch(r->left, n, dirs);
         }
-        dirs.push_back('l');
+        dirs.push_back('0');
         get<1>(group) = dirs;
-        r->left = new Node(n);
-        get<0>(group) = r->left;
+        get<0>(group) = r;
         return group;
     }
 
@@ -130,10 +167,9 @@ tuple<Node*, vector<char>> bsearch(Node* r, string n, vector<char> dirs){
         get<1>(group) = dirs;
         return bsearch(r->right, n, dirs);
     }
-    dirs.push_back('r');
+    dirs.push_back('0');
     get<1>(group) = dirs;
-    r->right = new Node(n);
-    get<0>(group) = r->right;
+    get<0>(group) = r;
     return group;
 
 }
@@ -150,6 +186,19 @@ Node* insert(Node* r, string n){
 
     tie(i, dirs) = bsearch(r, n, dirs);
     r = splayHelper(r, i, dirs);
+
+    return r;
+}
+
+Node* search(Node* r, string n){
+    vector<char> dirs = {};
+    Node* i = nullptr;
+
+    tie(i, dirs) = bsearch(r, n, dirs);
+    r = splayHelper(r, i, dirs);
+    if(dirs[dirs.size()-1] == '0'){
+        return nullptr;
+    }
 
     return r;
 }
@@ -207,6 +256,17 @@ void destructAll(Node* r){
     }
 }
 
+void printFiles(fs::path path){
+    for(const fs::directory_entry& dir_entry : fs::recursive_directory_iterator(path)){
+        if(!dir_entry.is_directory()){
+            fs::path current = dir_entry;
+            if(current.extension() == ".mp3"){
+                cout << current.filename() << endl;
+            }
+        }
+    }
+}
+
 int main(){
     string names[] = {
         "American Idiot",
@@ -229,5 +289,13 @@ int main(){
     };
     printTree(root);
     destructAll(root);
+    fs::path musicLibrary;
+
+    /*ASSIGN YOUR MUSIC DIRECTORY HERE*/
+    //musicLibrary = "Courtney's Music";
+    if(!musicLibrary.empty()){
+        printFiles(musicLibrary);
+    }
+    cout << endl;
     return 0;
 }
