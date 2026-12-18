@@ -179,16 +179,15 @@ tuple<Node*, vector<char>> bsearch(Node* r, string n, vector<char> dirs){
 
 }
 
-Node* insert(Node* r, string n){
+Node* insert(Node* r, string n, string f){
     vector<char> dirs = {};
 
     if(r == nullptr){
-        r = new Node(n);
+        r = new Node(n, f);
         return r;
     }
 
-    Node* i = new Node(n);
-
+    Node* i = new Node(n, f);
     tie(i, dirs) = bsearch(r, i, dirs);
     r = splayHelper(r, i, dirs);
 
