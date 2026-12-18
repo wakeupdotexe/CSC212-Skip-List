@@ -1,72 +1,127 @@
+
 #include "splay-list.h"
 #include <iostream>
+#include <filesystem>
 #include <string>
+#include <limits>
+
 using namespace std;
+namespace fs = std::filesystem;
+
+// Displays the available music library options.
+void displayMenu() {
+    cout << "\n========== MUSIC LIBRARY ==========\n";
+    cout << "1. Load music folder\n";
+    cout << "2. Display all songs\n";
+    cout << "3. Search for a song\n";
+    cout << "4. Display tree structure\n";
+    cout << "5. Exit\n";
+    cout << "===================================\n";
+    cout << "Enter your choice: ";
+}
 
 int main() {
-    // Starts with an empty song list.
     Node* root = nullptr;
-    int choice;
+    int choice = 0;
 
-    do {
-        // Displays the main menu.
-        cout << "\n===== MUSIC MANAGER =====\n";
-        cout << "1. View all songs\n";
-        cout << "2. Search for a song\n";
-        cout << "3. Add a song\n";
-        cout << "4. Play a song\n";
-        cout << "5. Exit\n";
+    // Continue displaying the menu until the user exits.
+    while (choice != 5) {
+        displayMenu();
 
-        cout << "\nEnter your choice: ";
-        cin >> choice;
-        cin.ignore();
+        // Make sure the user enters a number.
+        if (!(cin >> choice)) {
+            cout << "Invalid input. Please enter a number.\n";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            continue;
+        }
 
-        // Perform the action selected by the user.
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
         switch (choice) {
-            case 1:
-                // Display the songs in alphabetical order.
-                cout << "\nYour songs:\n";
-                inOrder(root);
-                break;
 
-            case 2: {
-                // Ask the user which song they want to search for.
-                string song;
-                cout << "Enter song title: ";
-                getline(cin, song);
-                // Search functionality should be here.
+            // Load MP3 files from a folder into the splay-tree.
+            case 1: {
+                string folderPath;
+
+                cout << "Enter the music folder path: ";
+                getline(cin, folderPath);
+
+                fs::path musicFolder = fs::absolute(folderPath);
+
+                if (!fs::exists(musicFolder) ||
+                    !fs::is_directory(musicFolder)) {
+                    cout << "Invalid folder path.\n";
+                } else {
+                    root = insertFiles(musicFolder, root);
+                    cout << "Music folder loaded successfully!\n";
+                }
+
                 break;
             }
 
+            // Display all songs alphabetically.
+            case 2:
+                if (root == nullptr) {
+                    cout << "Your music library is empty.\n";
+                } else {
+                    cout << "\n========== YOUR SONGS ==========\n";
+                    inOrder(root);
+                }
+                break;
+
+            // Search for a song by its title.
             case 3: {
-                // Add a new song to the splay list.
-                string song;
-                cout << "Enter song title: ";
-                getline(cin, song);
-                root = insert(root, song);
-                cout << "Song added!\n";
+                if (root == nullptr) {
+                    cout << "Your music library is empty.\n";
+                    break;
+                }
+
+                string songTitle;
+
+                cout << "Enter the song title: ";
+                getline(cin, songTitle);
+
+                Node* result = search(root, songTitle);
+
+                if (result == nullptr) {
+                    cout << "Song not found.\n";
+                } else {
+                    cout << "\nSong found!\n";
+                    cout << "Title: " << result->name << '\n';
+                    cout << "File location: " << result->file << '\n';
+                }
+
                 break;
             }
 
+            // Display the parent-child relationships in the tree.
             case 4:
-                // Audio playback functionality should be added here.
-                cout << "Playback functionality goes here.\n";
+                if (root == nullptr) {
+                    cout << "Your music library is empty.\n";
+                } else {
+                    cout << "\n========== TREE STRUCTURE ==========\n";
+                    printTree(root);
+                }
                 break;
 
+            // Free allocated memory and exit.
             case 5:
-                // Exit the menu.
+                cout << "Closing music library...\n";
+
+                if (root != nullptr) {
+                    destructAll(root);
+                    root = nullptr;
+                }
+
                 cout << "Goodbye!\n";
                 break;
 
             default:
-                // Handle menu choices that are not listed or invalid.
-                cout << "Invalid choice. Try again.\n";
+                cout << "Invalid choice. Please select 1-5.\n";
+                break;
         }
-
-    } while (choice != 5);
-
-    // Free the memory used by the splay tree before exiting.
-    destructAll(root);
+    }
 
     return 0;
 }
