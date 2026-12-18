@@ -294,5 +294,6 @@ int main(){
         root = insertFiles(musicLibrary, root);
     }
     //inOrder(root);
+    destructAll(root);
     return 0;
 }
