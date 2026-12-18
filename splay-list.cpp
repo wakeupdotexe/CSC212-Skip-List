@@ -9,6 +9,8 @@
 #include <SFML/Audio.hpp>
 #include <taglib/tag.h>
 #include <taglib/fileref.h>
+#include <cstdlib>
+#include <random>
 using namespace std;
 namespace fs = std::filesystem;
 namespace tag = TagLib;
@@ -113,12 +115,15 @@ tuple<Node*, vector<char>> bsearch(Node* r, Node* i, vector<char> dirs){
         r,
         dirs
     );
+
+    string lowerR = caseSensitivity(r->name);
+    string lowerI = caseSensitivity(i->name);
     
-    if(r->name.compare(i->name) == 0){
+    if(r->file.compare(i->file) == 0){
         return group;
     }
 
-    if(r->name.compare(i->name) > 0){
+    if(lowerR.compare(lowerI) > 0){
         if(r->left != nullptr){
             dirs.push_back('l');
             get<1>(group) = dirs;
@@ -150,19 +155,21 @@ tuple<Node*, vector<char>> bsearch(Node* r, string n, vector<char> dirs){
         r,
         dirs
     );
+
+    string lowerR = caseSensitivity(r->name);
+    string lowerN = caseSensitivity(n);
+    cout << lowerR << " and " << lowerN << endl;
     
-    if(r->name.compare(n) == 0){
+    if(lowerR.compare(lowerN) == 0){
         return group;
     }
 
-    if(r->name.compare(n) > 0){
+    if(lowerR.compare(lowerN) > 0){
         if(r->left != nullptr){
             dirs.push_back('l');
             get<1>(group) = dirs;
             return bsearch(r->left, n, dirs);
         }
-        dirs.push_back('0');
-        get<1>(group) = dirs;
         get<0>(group) = r;
         return group;
     }
@@ -172,8 +179,6 @@ tuple<Node*, vector<char>> bsearch(Node* r, string n, vector<char> dirs){
         get<1>(group) = dirs;
         return bsearch(r->right, n, dirs);
     }
-    dirs.push_back('0');
-    get<1>(group) = dirs;
     get<0>(group) = r;
     return group;
 
@@ -200,27 +205,7 @@ Node* search(Node* r, string n){
 
     tie(i, dirs) = bsearch(r, n, dirs);
     r = splayHelper(r, i, dirs);
-    if(dirs[dirs.size()-1] == '0'){
-        return nullptr;
-    }
-
     return r;
-}
-
-Node* insertFiles(fs::path path, Node* root){
-    for(const fs::directory_entry& dir_entry : fs::recursive_directory_iterator(path)){
-        if(!dir_entry.is_directory()){
-            fs::path current = dir_entry;
-            if(current.extension() == ".mp3"){
-                string file_str = dir_entry.path();
-                TagLib::FileRef file_taglib(file_str.c_str());
-                string title = file_taglib.tag()->title().toCString();
-                //cout << title << endl;
-                root = insert(root, title, file_str);
-            }
-        }
-    }
-    return root;
 }
 
 void preOrder(Node* r){
@@ -276,13 +261,38 @@ void destructAll(Node* r){
     }
 }
 
-void printFiles(fs::path path){
+Node* insertFiles(fs::path path, Node* root){
     for(const fs::directory_entry& dir_entry : fs::recursive_directory_iterator(path)){
         if(!dir_entry.is_directory()){
             fs::path current = dir_entry;
             if(current.extension() == ".mp3"){
-                cout << current.filename() << endl;
+                string file_str = dir_entry.path();
+                TagLib::FileRef file_taglib(file_str.c_str());
+                string title = file_taglib.tag()->title().toCString();
+                root = insert(root, title, file_str);
+                //cout << root->name << endl;
             }
         }
     }
+    return root;
+}
+
+string caseSensitivity(string title){
+    for(int i = 0; i < title.length(); i++){
+        title[i] = tolower(title[i]);
+    }
+    return title;
+}
+
+int main(){
+    fs::path musicLibrary;
+
+    /*ASSIGN YOUR MUSIC DIRECTORY HERE*/
+    //musicLibrary = "Courtney's Music";
+    Node* root = nullptr;
+    if(!musicLibrary.empty()){
+        root = insertFiles(musicLibrary, root);
+    }
+    //inOrder(root);
+    return 0;
 }
