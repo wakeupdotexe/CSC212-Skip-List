@@ -296,11 +296,14 @@ string caseSensitivity(string title){
     return title;
 }
 
-void play(Node* r, sf::Music* playhead){
+Node* play(Node* r, string s, sf::Music& playhead){
+    //Finds and splays node
+    Node* n = search(r, s);
     //message
-    std::cout << "Now Playing: " << r->name << endl;
+    std::cout << "Now Playing: " << n->name << endl;
     //play song
-    if (playhead->openFromFile(r->file)) playhead->play();
+    if (playhead.openFromFile(n->file)) playhead.play();
+    return n;
 }
 
 void collectNodesByLevel(Node* root, std::vector<std::vector<Node*>>& levels)
