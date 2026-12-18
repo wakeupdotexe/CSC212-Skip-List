@@ -4,9 +4,11 @@
 #include "splay-list.cpp"
 
 #include <algorithm>
+#include <deque>
 #include <iostream>
 #include <optional>
 #include <set>
+
 
 enum class RowKind
 {
@@ -205,30 +207,29 @@ int main()
 
                 if (row.kind == RowKind::Album)
                 {
-                    if (expandedAlbums.find(row.albumName) != expandedAlbums.end())
+                    if (expandedAlbums.find(row.albumName) != expandedAlbums.end()){
                         expandedAlbums.erase(row.albumName);
-                    else
+                    }
+                    else{
                         expandedAlbums.insert(row.albumName);
-
+                    }
                     Layout updatedLayout = buildLayout();
                     clampScroll(updatedLayout.height);
                 }
                 else if (row.track != nullptr)
                 {
                     auto albumIt = albums.find(row.albumName);
-                    if (albumIt != albums.end())
+                    if (albumIt != albums.end()){
                         songQueue.clear();
                         enqueueRemaining(albumIt->second, row.track);
-
+                    }
+                    
                     music.stop();
 
-                    if (music.openFromFile(fs::path(row.track->file)))
-                    {
-                        selectedNode = row.track;
-                        root = search(root, selectedNode);
-                        music.play();
-                        playbackWasActive = true;
-                    }
+                    selectedNode = row.track;
+                    root = play(root, row.track->name, music);
+                    playbackWasActive = true;
+                    
                 }
 
                 break;
@@ -364,12 +365,10 @@ int main()
                 Node* nextTrack = songQueue.front();
                 songQueue.pop_front();
 
-                if (music.openFromFile(fs::path(nextTrack->file)))
-                {
-                    selectedNode = nextTrack;
-                    music.play();
-                    playbackWasActive = true;
-                }
+                selectedNode = nextTrack;
+                root = play(root, selectedNode->name, music);
+                playbackWasActive = true;
+                
             }
         }
 
