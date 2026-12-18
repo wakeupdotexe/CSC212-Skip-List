@@ -40,7 +40,7 @@ int main()
 
     sf::Font font;
     if (!font.openFromFile(
-            "/System/Library/Fonts/Supplemental/Arial.ttf"))
+            "NotoSans-VariableFont_wdth,wght.ttf"))
     {
         std::cerr << "Could not load font\n";
         return 1;
