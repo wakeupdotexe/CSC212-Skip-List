@@ -1,15 +1,27 @@
 //splay list h
 #include <iostream>
 #include <tuple>
-#include <vector>
+#include <taglib/tag.h>
+#include <taglib/fileref.h>
+#include <SFML/Audio.hpp>
 using namespace std;
 
 struct Node{
     string name;
     string file;
+    string artist;
+    string album;
     Node* left; 
     Node* right;
-    Node(string n, string f): name(n), file(f), left(nullptr), right(nullptr) {};
+    Node(string n, string f){
+        name = n;
+        file = f;
+        left = nullptr;
+        right = nullptr;
+        TagLib::FileRef fileref(file.c_str());
+        album = fileref.tag()->album().toCString();
+        artist = fileref.tag()->artist().toCString();
+    };
 };
 
 Node* zig(Node* i);
@@ -31,6 +43,8 @@ Node* splayHelper(Node* r, Node* n, vector<char> dirs);
 tuple<Node*, vector<char>> bsearch(Node* r, Node* i, vector<char> dirs);
 
 tuple<Node*, vector<char>> bsearch(Node* r, string n, vector<char> dirs);
+
+string caseSensitivity(string title);
 
 Node* search(Node* r, string n);
 
