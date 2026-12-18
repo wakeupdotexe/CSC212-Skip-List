@@ -11,6 +11,8 @@
 #include <taglib/fileref.h>
 #include <cstdlib>
 #include <random>
+#include <map>
+#include <algorithm>
 using namespace std;
 namespace fs = std::filesystem;
 namespace tag = TagLib;
@@ -158,7 +160,6 @@ tuple<Node*, vector<char>> bsearch(Node* r, string n, vector<char> dirs){
 
     string lowerR = caseSensitivity(r->name);
     string lowerN = caseSensitivity(n);
-    cout << lowerR << " and " << lowerN << endl;
     
     if(lowerR.compare(lowerN) == 0){
         return group;
@@ -208,6 +209,14 @@ Node* search(Node* r, string n){
     return r;
 }
 
+Node* search(Node* r, Node* i){
+    vector<char> dirs = {};
+
+    tie(i, dirs) = bsearch(r, i, dirs);
+    r = splayHelper(r, i, dirs);
+    return r;
+}
+
 void preOrder(Node* r){
     if(r == nullptr){
         return;
@@ -250,6 +259,9 @@ void printTree(Node* r){
 }
 
 void destructAll(Node* r){
+    if(r == nullptr){
+        return;
+    }
     Node* tempL = r->left;
     Node* tempR = r->right;
     delete r;
@@ -284,16 +296,85 @@ string caseSensitivity(string title){
     return title;
 }
 
-int main(){
-    fs::path musicLibrary;
+void play(Node* r, sf::Music* playhead){
+    //message
+    std::cout << "Now Playing: " << r->name << endl;
+    //play song
+    if (playhead->openFromFile(r->file)) playhead->play();
+}
 
-    /*ASSIGN YOUR MUSIC DIRECTORY HERE*/
-    //musicLibrary = "Courtney's Music";
-    Node* root = nullptr;
-    if(!musicLibrary.empty()){
-        root = insertFiles(musicLibrary, root);
+void collectNodesByLevel(Node* root, std::vector<std::vector<Node*>>& levels)
+{
+    if (root == nullptr)
+        return;
+
+    std::vector<Node*> current = {root};
+
+    while (!current.empty())
+    {
+        levels.push_back(current);
+
+        std::vector<Node*> next;
+        for (Node* node : current)
+        {
+            if (node->left != nullptr)
+                next.push_back(node->left);
+
+            if (node->right != nullptr)
+                next.push_back(node->right);
+        }
+
+        current = std::move(next);
     }
-    //inOrder(root);
-    destructAll(root);
-    return 0;
+}
+
+void setTrack(Album& album, Node* song)
+{
+    if (song == nullptr)
+        return;
+
+    TagLib::FileRef fileref(song->file.c_str());
+    if (fileref.isNull() || fileref.tag() == nullptr)
+    {
+        album.tracks.push_back(song);
+        return;
+    }
+
+    int trackNumber = fileref.tag()->track();
+    if (trackNumber <= 0)
+    {
+        album.tracks.push_back(song);
+        return;
+    }
+
+    const std::size_t index =
+        static_cast<std::size_t>(trackNumber - 1);
+
+    if (album.tracks.size() <= index)
+        album.tracks.resize(index + 1);
+
+    album.tracks[index] = song;
+}
+
+void collectAlbums(Node* node,
+                   std::map<std::string, Album>& albums)
+{
+    if (node == nullptr)
+        return;
+
+    collectAlbums(node->left, albums);
+
+    if (!node->album.empty())
+    {
+        auto [iterator, inserted] =
+            albums.try_emplace(node->album, node->album);
+
+        Album& album = iterator->second;
+        setTrack(album, node);
+
+        if (album.tracks.size() == 1)
+            album.image = node->image;
+    }
+
+    collectAlbums(node->right, albums);
 }
