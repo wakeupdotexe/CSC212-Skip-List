@@ -1,15 +1,8 @@
-#include <filesystem>
-#include <fstream>
-#include <iostream>
 #include <string>
-#include <vector>
 #include <tuple>
 #include <cstring>
-#include <SFML/Audio.hpp>
 #include <taglib/tag.h>
 #include <taglib/fileref.h>
-#include <cstdlib>
-#include <random>
 using namespace std;
 namespace fs = std::filesystem;
 namespace tag = TagLib;
@@ -67,9 +60,9 @@ tuple<Node*, vector<char>> bsearch(Node* r, string n, vector<char> dirs);
 
 string caseSensitivity(string title);
 
-Node* search(Node* r, string n);
+Node* search(Node* r, string n, bool splayStruct);
 
-Node* search(Node* r, Node* i);
+Node* search(Node* r, Node* i, bool splayStruct);
 
 Node* insertFiles(fs::path path, Node* root);
 
@@ -88,3 +81,7 @@ void destructAll(Node* r);
 void setTrack(Album& album, Node* song);
 
 void collectAlbums(Node* node, std::map<std::string, Album>& albums);
+
+Node* randomRepeat(Node* root, string s, bool splayStruct);
+
+Node* chooseTrack(const Album& album);
