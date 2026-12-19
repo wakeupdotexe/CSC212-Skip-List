@@ -1,6 +1,6 @@
 Note: This project utilizes a splay list instead of a skip list.
 
-Compiled using:
+Compiled using clang with SFML and TagLib libraries:
 
 clang++ -std=c++17 main.cpp   -I"$(brew --prefix sfml)/include"   -I"$(brew --prefix taglib)/include"   -L"$(brew --prefix sfml)/lib"   -L"$(brew --prefix taglib)/lib"   -lsfml-graphics -lsfml-window -lsfml-system   -lsfml-audio -ltag   -o mp3-player
 
