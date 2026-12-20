@@ -48,7 +48,7 @@ int main()
 
     
     string musicLibrary = "../";
-    fstream path_file("filepath.txt");
+    fstream path_file("fpath.txt");
     getline(path_file, musicLibrary);
     if (!fs::exists(musicLibrary))
     {
